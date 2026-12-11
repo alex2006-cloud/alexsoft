@@ -33,20 +33,22 @@ npm run build
 - Страницы просмотра: `/portfolio/<id>` (текст, картинка, галерея C4).
 - Как добавить документ: [`artifacts/portfolio/README.md`](../../artifacts/portfolio/README.md).
 
-## Деплой на VPS (alexsoft.space)
+## Деплой на хостинг (alexsoft.space)
 
-При push в `main` с изменениями в `apps/landing/`, `apps/games/` **или** `artifacts/portfolio/` workflow (**Site**, файл `landing.yml`) собирает:
+Сайт лежит на shared-хостинге Fornex (cPanel): корень — `~/public_html/alexsoft.space`, доступ — SFTP (`a144062@a144062.hostde14.fornex.org`, порт `20022`). Shell на аккаунте выключен, поэтому вместо `rsync` работает `scripts/deploy_sftp.py`: докачивает изменённые файлы и удаляет с сервера то, чего нет в сборке (`.well-known` не трогает).
+
+При push в `main` с изменениями в `apps/landing/`, `apps/games/`, `artifacts/portfolio/` workflow (**Site**, файл `landing.yml`) собирает:
 
 1. статику лендинга;
 2. статику игр (`basePath: /games`);
 3. склеивает `games/out` → `landing/out/games`;
-4. одним `rsync` выкладывает на VPS (`/var/www/osipcraft`).
+4. зеркалирует результат по SFTP.
 
 Один раз добавьте секрет в GitHub: **Settings → Secrets and variables → Actions → New repository secret**
 
 | Secret | Значение |
 |--------|----------|
-| `LANDING_SSH_KEY` | приватный ключ SSH для `root@31.172.71.231` (весь файл `alexsoft_fornex`, включая `BEGIN`/`END`; тот же секрет для workflow **Apps**) |
+| `LANDING_SSH_KEY` | приватный ключ `alexsoft_fornex` (весь файл, включая `BEGIN`/`END`, без парольной фразы); его публичная часть должна быть добавлена в панели хостинга («Управление SSH-ключами») |
 
 В PowerShell скопируйте ключ **без искажений**:
 
@@ -54,9 +56,11 @@ npm run build
 Get-Content $env:USERPROFILE\.ssh\alexsoft_fornex -Raw | Set-Clipboard
 ```
 
-Вставьте в секрет и сохраните. Ключ **без парольной фразы**. Если deploy падает с `error in libcrypto` — секрет перезапишите этой командой.
+Вставьте в секрет и сохраните. Если deploy падает с ошибкой разбора ключа — секрет перезапишите этой командой.
 
-Публичный ключ с этой пары должен быть в `/root/.ssh/authorized_keys` на сервере.
+Ручной деплой (например, до настройки CI) — та же сборка и тот же скрипт с переменными `SFTP_HOST`, `SFTP_PORT`, `SFTP_USER`, `SFTP_REMOTE_PATH` и `SFTP_KEY_PATH` (путь к ключу).
+
+Статика рассчитана на любой веб-сервер без rewrite-правил: страницы экспортируются каталогами (`trailingSlash: true` в `next.config.ts`), а `public/.htaccess` (Apache за nginx) задаёт страницу 404, `image/png` для `/icon` и `/opengraph-image` и заголовки безопасности.
 
 Проверка после push: https://alexsoft.space и https://alexsoft.space/games — или в Actions откройте job **deploy**.
 

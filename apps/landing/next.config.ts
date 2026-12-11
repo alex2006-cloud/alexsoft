@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["alexsoft.localhost", "auth.alexsoft.localhost"],
   agentRules: false,
   output: "export",
+  // Хостинг (Apache за nginx) не переписывает /card → card.html, когда рядом есть
+  // каталог card/ с RSC-данными: страницы экспортируются каталогами с index.html.
+  trailingSlash: true,
   ...devRewrites,
 };
 

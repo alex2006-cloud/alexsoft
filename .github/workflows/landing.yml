@@ -6,21 +6,24 @@ on:
       - "apps/landing/**"
       - "apps/games/**"
       - "artifacts/portfolio/**"
+      - "scripts/deploy_sftp.py"
       - ".github/workflows/landing.yml"
   pull_request:
     paths:
       - "apps/landing/**"
       - "apps/games/**"
       - "artifacts/portfolio/**"
+      - "scripts/deploy_sftp.py"
       - ".github/workflows/landing.yml"
   workflow_dispatch:
 
 env:
   LANDING_URL: https://alexsoft.space
-  # VDS cutover (фаза 4): apex Nginx root = /var/www/alexsoft
-  DEPLOY_HOST: 31.172.71.231
-  DEPLOY_USER: root
-  DEPLOY_PATH: /var/www/alexsoft
+  # Shared-хостинг Fornex (cPanel, Apache за nginx): SFTP, shell отключён — rsync недоступен.
+  DEPLOY_HOST: a144062.hostde14.fornex.org
+  DEPLOY_PORT: 20022
+  DEPLOY_USER: a144062
+  DEPLOY_PATH: /home/a144062/public_html/alexsoft.space
 
 jobs:
   build:
@@ -80,18 +83,21 @@ jobs:
           name: site-static
           path: out
 
-      - name: Load SSH key
-        uses: webfactory/ssh-agent@v0.9.0
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
         with:
-          ssh-private-key: ${{ secrets.LANDING_SSH_KEY }}
+          python-version: "3.12"
+      - run: pip install "paramiko==5.1.0"
 
-      - name: Trust VPS host key
-        run: ssh-keyscan -H "${DEPLOY_HOST}" >> ~/.ssh/known_hosts
+      - name: Trust host key
+        run: ssh-keyscan -p "${DEPLOY_PORT}" -H "${DEPLOY_HOST}" >> ~/.ssh/known_hosts
 
-      - name: Upload static site to VPS
-        run: |
-          set -euo pipefail
-          rsync -avz --delete \
-            out/ "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/"
-          ssh "${DEPLOY_USER}@${DEPLOY_HOST}" \
-            "chown -R www-data:www-data ${DEPLOY_PATH}"
+      - name: Upload static site over SFTP
+        env:
+          SFTP_HOST: ${{ env.DEPLOY_HOST }}
+          SFTP_PORT: ${{ env.DEPLOY_PORT }}
+          SFTP_USER: ${{ env.DEPLOY_USER }}
+          SFTP_REMOTE_PATH: ${{ env.DEPLOY_PATH }}
+          SFTP_KEY: ${{ secrets.LANDING_SSH_KEY }}
+        run: python scripts/deploy_sftp.py out

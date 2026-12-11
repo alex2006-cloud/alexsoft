@@ -1,0 +1,29 @@
+# alexsoft.space на shared-хостинге (Apache за nginx): статический экспорт Next.js.
+# Попадает в out/ из public/ при сборке.
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+# Маршруты метаданных экспортируются без расширения.
+<FilesMatch "^(icon|opengraph-image)$">
+  ForceType image/png
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options nosniff
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
+# Канонический домен https://alexsoft.space (аналог infra/nginx/alexsoft.space.conf).
+# nginx проксирует на Apache с X-Forwarded-Proto; AllowNoSlash нужен, чтобы правило
+# применялось и к запросам каталогов ("/", "/card").
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteOptions AllowNoSlash
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{HTTP:X-Forwarded-Proto} =http [OR]
+  RewriteCond %{HTTP_HOST} ^www\. [NC]
+  RewriteRule ^ https://alexsoft.space%{REQUEST_URI} [R=301,L,NE]
+</IfModule>
