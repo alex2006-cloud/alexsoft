@@ -78,12 +78,13 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     steps:
+      # checkout чистит рабочий каталог — поэтому он идёт до скачивания сборки.
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           name: site-static
           path: out
-
-      - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
