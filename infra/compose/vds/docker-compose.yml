@@ -5,7 +5,7 @@
 #   docker compose up -d
 #
 # Не публиковать порты БД в 0.0.0.0. Management UI — SSH-туннель.
-# См. ADR-0021, artifacts/architecture/vds-cutover-plan.md
+# См. ADR-0021, ROADMAP этап 6
 
 name: alexsoft-vds
 

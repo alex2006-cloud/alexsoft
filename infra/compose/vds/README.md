@@ -1,6 +1,8 @@
 # Compose на VDS (alexsoft)
 
-Целевой data-plane для полного cutover: [ADR-0021](../../../artifacts/adr/0021-vds-full-cutover.md), [vds-cutover-plan.md](../../../artifacts/architecture/vds-cutover-plan.md).
+> **Сейчас не развёрнуто:** сервер из этого описания больше не работает ([ADR-0023](../../../artifacts/adr/0023-landing-shared-hosting.md)).
+
+Целевой data-plane для полного cutover: [ADR-0021](../../../artifacts/adr/0021-vds-full-cutover.md); саммари фаз — ROADMAP этап 6.
 
 ## Сервисы (фаза 2)
 

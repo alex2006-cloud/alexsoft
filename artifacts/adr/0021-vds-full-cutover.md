@@ -1,8 +1,8 @@
 # ADR-0021: Полный переезд runtime на VDS (cutover)
 
-- **Статус:** accepted
+- **Статус:** superseded by [ADR-0023](0023-landing-shared-hosting.md)
 - **Дата:** 2026-10-28
-- **Контекст:** Локальный lab (Windows native) собран; целевая топология — [`architecture-in-drawio.drawio`](../architecture/architecture-in-drawio.drawio), [ADR-0015](0015-target-architecture-stacks.md). Нужен единый режим переезда на Fornex VDS без гибрида «данные на ноутбуке». План работ: [`vds-cutover-plan.md`](../architecture/vds-cutover-plan.md).
+- **Контекст:** Локальный lab (Windows native) собран; целевая топология — [`architecture-in-drawio.drawio`](../architecture/architecture-in-drawio.drawio), [ADR-0015](0015-target-architecture-stacks.md). Нужен единый режим переезда на Fornex VDS без гибрида «данные на ноутбуке». Фазы и саммари внедрения — ROADMAP этап 6.
 
 - **Рассмотренные альтернативы:**
   - **Гибрид** (лендинг на VDS, БД/AI на ноутбуке) — отклонён владельцем.
@@ -37,7 +37,7 @@
 
 - **Последствия:**
   - Ноутбук перестаёт быть runtime продукта после cutover; остаётся Cursor + git + (позже) бэкапы.
-  - Фазы внедрения — в [`vds-cutover-plan.md`](../architecture/vds-cutover-plan.md) и ROADMAP этап 6.
+  - Фазы внедрения и саммари cutover — ROADMAP этап 6.
   - Смена домена/edge/IAM — новый ADR или правка этого.
 
 - **Ссылки:**

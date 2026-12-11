@@ -128,15 +128,35 @@
 
 ## Этап 6 — полный переезд на VDS
 
-Режим: **полный cutover** (включая все БД), без гибрида. Lab-агенты/тестовые данные локалки не переносим. План по схеме draw.io: [`artifacts/architecture/vds-cutover-plan.md`](artifacts/architecture/vds-cutover-plan.md). Заметки владельца — в [CONCEPT.md](CONCEPT.md).
+**Статус (2026-12-11): контур на VDS больше не работает** ([ADR-0023](artifacts/adr/0023-landing-shared-hosting.md)); ниже — история cutover, выполненного 2026-11-04. Источник топологии — [`architecture-in-drawio.drawio`](artifacts/architecture/architecture-in-drawio.drawio), режим — [ADR-0021](artifacts/adr/0021-vds-full-cutover.md). Заметки владельца — [CONCEPT.md](CONCEPT.md). Compose: [`infra/compose/vds/`](infra/compose/vds/).
 
-- [x] Спланировать этап 6: полный перенос / создание контура заново ([ADR-0015](artifacts/adr/0015-target-architecture-stacks.md), draw.io → [vds-cutover-plan.md](artifacts/architecture/vds-cutover-plan.md))
-- [x] Фаза 0: домены, [ADR-0021](artifacts/adr/0021-vds-full-cutover.md), Compose [`infra/compose/vds/`](infra/compose/vds/), ufw, Nginx HTTP-stub + certbot (2026-10-28). DNS A → новый IP и TLS — остаток ниже
+### Саммари cutover
+
+- **Режим:** полный перенос runtime на VDS (включая все БД), без гибрида «данные на ноутбуке». Lab (CrewAI / AutoGen / n8n / demo) не переносили. Оркестрация day-1 — Docker Compose (не k3s).
+- **Хостинг:** Fornex DE, `31.172.71.231`, ~6 GB RAM / ≥40 GB диск, Ubuntu + Docker; домен `alexsoft.space` / `www` / `auth.alexsoft.space`; edge — host Nginx + Certbot ([ADR-0007](artifacts/adr/0007-edge-nginx-npm.md)); NPM установлен параллельно (UI `:81`), полный edge-cutover на NPM — по отдельной команде.
+- **Публично:** лендинг+игры (статика), кабинет `/app`, Authentik. Внутрь (BL, RAG, LiteLLM, Qdrant, Postgres, Redis, MinIO, RabbitMQ, Grafana, Metabase) — только `127.0.0.1` / Docker + SSH-туннель.
+- **Критерий минимума:** лендинг → логин Authentik → кабинет → Q&A-агент по проекту (RAG/Qdrant) — выполнен; LangSmith — желательно (включён).
+- **Данные:** новые Postgres/Redis/MinIO/Qdrant/RabbitMQ; Authentik — своя БД, пользователи с нуля; корпус RAG — ingest на VDS; бэкапы — `backup-volumes.sh` + копия на ноутбук.
+- **Отложено:** LLM Guard; полный перенос edge на NPM; Portainer / k3s / Kafka / РКН; Redis-кеш ответов AI.
+
+### Фазы
+
+- [x] Спланировать этап 6 ([ADR-0015](artifacts/adr/0015-target-architecture-stacks.md), draw.io → [ADR-0021](artifacts/adr/0021-vds-full-cutover.md))
+- [x] Фаза 0: домены, ADR-0021, Compose `infra/compose/vds/`, ufw, Nginx stub + certbot (2026-10-28)
 - [x] Фаза 1: фундамент VDS — Docker, каталоги, `/etc/alexsoft/.env`
 - [x] DNS + TLS: A `@`/`www`/`auth` → `31.172.71.231`; certbot apex+www и auth (2026-10-29)
-- [x] Фаза 2: плоскость данных на VDS — Postgres/Redis/MinIO/Qdrant/RabbitMQ up (2026-10-28; MinIO = Chainguard)
+- [x] Фаза 2: плоскость данных — Postgres/Redis/MinIO/Qdrant/RabbitMQ (MinIO = Chainguard)
 - [x] Фаза 3: Authentik на VDS + TLS apex/www/auth
-- [x] Фаза 4: cabinet + BL API на VDS, Nginx `/app`, smoke логин→агенты; CI лендинга + apps (GHCR→VDS)
-- [x] Фаза 5: LiteLLM + RAG + ingest + LangGraph `bp1_qa` + RabbitMQ BL→Agent (`agent-worker`); LLM Guard отложен (не day-1)
+- [x] Фаза 4: cabinet + BL API, Nginx `/app`, smoke логин→агенты; CI лендинга + apps (GHCR→VDS)
+- [x] Фаза 5: LiteLLM + RAG + ingest + LangGraph `bp1_qa` + RabbitMQ BL→Agent (`agent-worker`); LLM Guard отложен
 - [x] Фаза 6: observability (Loki/Prometheus/Alloy/Grafana) + Metabase + LangSmith ([ADR-0022](artifacts/adr/0022-vds-observability-metabase.md), 2026-11-04)
-- [x] Фаза 7: DNS только на VDS; бэкапы volume (`backup-volumes.sh` + копия на ноутбук); локальный product-runtime остановлен (`infra/stop-local-product-runtime.ps1`) — 2026-11-04
+- [x] Фаза 7: DNS только на VDS; бэкапы volume; локальный product-runtime остановлен (`infra/stop-local-product-runtime.ps1`) — 2026-11-04
+- [x] Фаза 8 (частично): Nginx Proxy Manager параллельно host Nginx (UI `127.0.0.1:81`) — 2026-11-04; полный edge→NPM — отдельно
+
+## Этап 7 — лендинг на shared-хостинге
+
+По [ADR-0023](artifacts/adr/0023-landing-shared-hosting.md).
+
+- [x] Лендинг и игры на Fornex shared-хостинге, `alexsoft.space` (выложено вручную 2026-12-11)
+- [ ] Автодеплой workflow **Site** по SFTP
+- [ ] Кабинет — реализовать заново

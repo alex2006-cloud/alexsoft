@@ -1,8 +1,8 @@
 # ADR-0022: Observability и Metabase на VDS (Compose)
 
-- **Статус:** accepted
+- **Статус:** superseded by [ADR-0023](0023-landing-shared-hosting.md)
 - **Дата:** 2026-11-04
-- **Контекст:** Фаза 6 cutover ([vds-cutover-plan.md](../architecture/vds-cutover-plan.md)). Локально стек нативный Windows ([ADR-0008](0008-observability-native-local.md), [ADR-0009](0009-metabase-native-local.md)); на VDS оркестрация — Docker Compose ([ADR-0021](0021-vds-full-cutover.md)). Нужны базовые логи/метрики (host + контейнеры) и BI read-only к Postgres без публикации UI в интернет.
+- **Контекст:** Фаза 6 cutover (ROADMAP этап 6). Локально стек нативный Windows ([ADR-0008](0008-observability-native-local.md), [ADR-0009](0009-metabase-native-local.md)); на VDS оркестрация — Docker Compose ([ADR-0021](0021-vds-full-cutover.md)). Нужны базовые логи/метрики (host + контейнеры) и BI read-only к Postgres без публикации UI в интернет.
 - **Рассмотренные альтернативы:**
   - Перенос Windows-бинарников — не подходит для Ubuntu VDS.
   - Полный k8s/Agent stack — вне day-1; 6 GB RAM.
