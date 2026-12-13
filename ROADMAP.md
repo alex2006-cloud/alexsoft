@@ -158,5 +158,5 @@
 По [ADR-0023](artifacts/adr/0023-landing-shared-hosting.md).
 
 - [x] Лендинг и игры на Fornex shared-хостинге, `alexsoft.space` (выложено вручную 2026-12-11)
-- [ ] Автодеплой workflow **Site** по SFTP
+- [x] Автодеплой workflow **Site** по SFTP (2026-12-13)
 - [ ] Кабинет — реализовать заново
