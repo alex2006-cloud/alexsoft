@@ -1,5 +1,7 @@
 # Authentik (IdP, Docker Compose + БД в нативном Postgres)
 
+> Кабинет и BL удалены и будут реализованы заново ([ADR-0024](../../artifacts/adr/0024-cabinet-draft.md)). Настройки OIDC здесь оставлены для новой версии.
+
 Единый вход (OIDC) для кабинета и API: [ADR-0019](../../artifacts/adr/0019-cabinet-ssr-bff-authentik.md), топология — [ADR-0020](../../artifacts/adr/0020-local-iam-gateway-topology.md).
 
 **Исключение из «нативно на ноутбуке»:** у Authentik нет сборки под Windows (официально — только образы), поэтому `server` + `worker` идут в Docker Compose (как Dify). База данных **не в контейнере**: это БД `authentik` в уже установленном PostgreSQL 16. Redis не нужен (убран с 2025.10).

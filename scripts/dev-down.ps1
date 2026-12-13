@@ -17,8 +17,6 @@ param(
     [switch]$WithN8n,
     [switch]$WithDify,
     [switch]$WithAuth,
-    [switch]$WithApi,
-    [switch]$WithCabinet,
     [switch]$WithGateway
 )
 
@@ -133,16 +131,6 @@ if ($WithGames) {
 if ($WithGateway) {
     $s = Join-Path $repoRoot "infra\nginx\local\stop-nginx.ps1"
     if (Test-Path $s) { Write-Host "[..] Stopping Nginx gateway..."; & powershell -ExecutionPolicy Bypass -File $s }
-}
-
-if ($WithCabinet) {
-    Write-Host "[..] Stopping Cabinet (:3020)..."
-    Stop-PortListeners -Port 3020 -Label "Cabinet"
-}
-
-if ($WithApi) {
-    $s = Join-Path $repoRoot "infra\api\stop-api.ps1"
-    if (Test-Path $s) { Write-Host "[..] Stopping BL API..."; & powershell -ExecutionPolicy Bypass -File $s }
 }
 
 if ($WithAuth) {

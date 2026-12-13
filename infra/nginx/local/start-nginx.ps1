@@ -25,7 +25,6 @@ $values = @{
     PUBLIC_SITE_URL = $siteUrl
     SITE_HOST      = $siteHost
     AUTH_HOST      = $authHost
-    CABINET_PORT   = (Read-DotEnvValue -Path $envFile -Key "CABINET_PORT" -Default "3020")
     AUTHENTIK_PORT = (Read-DotEnvValue -Path $envFile -Key "AUTHENTIK_PORT_HTTP" -Default "9100")
     LANDING_OUT    = (ConvertTo-NginxPath (Join-Path $repo "apps\landing\out"))
     GAMES_OUT      = (ConvertTo-NginxPath (Join-Path $repo "apps\games\out"))

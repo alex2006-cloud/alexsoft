@@ -6,9 +6,6 @@ questions:
   - q: "Какой шлюз используется для доступа к LLM и почему агенты не ходят к провайдерам напрямую?"
     sources: ["0011-ai-gateway-litellm", "ai-gateway"]
     keywords: ["LiteLLM"]
-  - q: "Как личный кабинет аутентифицирует пользователей и где проверяется JWT?"
-    sources: ["0019-cabinet-ssr-bff-authentik", "apps/api"]
-    keywords: ["Authentik", "JWKS"]
   - q: "Где живёт код игр и как он попадает на сайт вместе с лендингом?"
     sources: ["0010-games-static-app", "apps/games"]
     keywords: ["games", "игр"]
@@ -21,9 +18,6 @@ questions:
   - q: "Какой reverse proxy / edge используется в архитектуре?"
     sources: ["0007-edge-nginx-npm", "0015"]
     keywords: ["Nginx"]
-  - q: "Как BL API запускает агента в LangGraph Agent Server и получает ответ?"
-    sources: ["langgraph_server.py", "apps/api"]
-    keywords: ["stream", "SSE", "run"]
   - q: "Как RAG-сервис разбивает исходный код на чанки?"
     sources: ["chunker.py", "apps/rag", "0018"]
     keywords: ["чанк", "chunk"]

@@ -16,7 +16,6 @@ function Invoke-StopScript([string]$rel) {
 }
 
 $scripts = @(
-  "infra\api\stop-api.ps1",
   "infra\rag\stop-rag.ps1",
   "infra\litellm\stop-litellm.ps1",
   "infra\agent1\stop-studio.ps1",
@@ -57,5 +56,5 @@ if ($pg) {
 
 Write-Host ""
 Write-Host "Listening product ports (expect empty):"
-netstat -ano | findstr "LISTENING" | findstr ":5432 :6379 :9000 :6333 :5672 :8080 :8100 :8200 :2024 :3001 :3002 :9100 :4000"
+netstat -ano | findstr "LISTENING" | findstr ":5432 :6379 :9000 :6333 :5672 :8080 :8200 :2024 :3001 :3002 :9100 :4000"
 Write-Host "OK: local product runtime stopped (Cursor + git remain)."

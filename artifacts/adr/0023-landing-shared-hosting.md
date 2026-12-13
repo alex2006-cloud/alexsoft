@@ -12,6 +12,6 @@
   - Кабинет, BL API, IAM, данные, ИИ-контур и наблюдаемость на сервере не развёрнуты. Кабинет будет реализован заново; где он будет работать — отдельное решение.
 - **Последствия:**
   - [ADR-0021](0021-vds-full-cutover.md) и [ADR-0022](0022-vds-observability-metabase.md) не действуют как описание работающего прода. `infra/compose/vds/` остаётся в репозитории как заготовка.
-  - Workflow **Apps** (`.github/workflows/apps.yml`) нацелен на старый VDS и отключён в настройках GitHub Actions (2026-12-13). Включать только после смены цели деплоя.
+  - Реализация кабинета и BL (`apps/cabinet`, `apps/api`) и workflow **Apps** удалены из репозитория (2026-12-13); проект новой версии — [ADR-0024](0024-cabinet-draft.md).
   - Целевая архитектура ([ADR-0015](0015-target-architecture-stacks.md)) не меняется.
 - **Ссылки:** [`apps/landing/README.md`](../../apps/landing/README.md), ROADMAP этап 7.

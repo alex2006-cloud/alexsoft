@@ -67,11 +67,7 @@ bash smoke-rag.sh
 # (BL_AGENT_SERVER_URL=http://agent1:2024)
 docker compose -f docker-compose.yml -f docker-compose.litellm.yml -f docker-compose.rag.yml \
   -f docker-compose.agent1.yml up -d --build agent1 agent-worker
-# BL API с publish (после правок apps/api):
-docker compose -f docker-compose.yml -f docker-compose.authentik.yml -f docker-compose.apps.yml \
-  up -d --build bl-api
 bash smoke-bp1.sh                  # прямой HTTP к agent1
-python3 smoke-rmq-bp1.py           # полный путь: кабинет → BL → RabbitMQ → worker → bp1_qa
 ```
 
 Публично наружу не открывать — только `127.0.0.1` + сеть `alexsoft`.
@@ -122,26 +118,6 @@ bash smoke-metabase.sh
 ```
 
 LangSmith: при `LANGSMITH_API_KEY` в `.env` выставить `LANGSMITH_TRACING=true` и пересоздать `agent1` / `litellm`.
-
-### BL API + Cabinet (фаза 4)
-
-Нужен checkout с `apps/api`, `apps/cabinet` и этим compose (обычно `/opt/alexsoft`).
-
-**CI (предпочтительно):** workflow [`.github/workflows/apps.yml`](../../../.github/workflows/apps.yml) на `main` собирает образы → GHCR (`alexsoft-bl-api`, `alexsoft-cabinet`) → SSH на VDS → `deploy-apps.sh`. Секрет тот же, что у лендинга: `LANDING_SSH_KEY`.
-
-Ручной первый/аварийный bring-up (build на сервере):
-
-```bash
-cd /opt/alexsoft/infra/compose/vds
-set -a && . /etc/alexsoft/.env && set +a
-docker compose -f docker-compose.yml -f docker-compose.authentik.yml -f docker-compose.apps.yml \
-  up -d --build bl-api cabinet
-curl -sS http://127.0.0.1:8100/health/live
-curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3020/app
-```
-
-Nginx: `location /app` → `127.0.0.1:3020` (см. `infra/nginx/alexsoft.space.conf`).  
-Cabinet ходит в BL по `BL_URL=http://bl-api:8100` (override в compose); JWKS — через `authentik-server:9000`.
 
 ### MinIO (Chainguard)
 

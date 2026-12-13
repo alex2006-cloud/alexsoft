@@ -8,7 +8,7 @@
 #   powershell -ExecutionPolicy Bypass -File C:\alexsoft\scripts\dev-up.ps1 -WithObs -WithBi
 #   powershell -ExecutionPolicy Bypass -File C:\alexsoft\scripts\dev-up.ps1 -WithN8n -WithDify
 #   powershell -ExecutionPolicy Bypass -File C:\alexsoft\scripts\dev-up.ps1 -SkipAi
-#   powershell -ExecutionPolicy Bypass -File C:\alexsoft\scripts\dev-up.ps1 -WithAuth -WithApi -WithCabinet -WithLanding -WithGames -WithGateway
+#   powershell -ExecutionPolicy Bypass -File C:\alexsoft\scripts\dev-up.ps1 -WithAuth -WithLanding -WithGames -WithGateway
 #
 # Stop: scripts\dev-down.ps1
 
@@ -23,8 +23,6 @@ param(
     [switch]$WithN8n,
     [switch]$WithDify,
     [switch]$WithAuth,      # Authentik (Docker Compose, :9100) - needs infra\authentik\setup-db.ps1 once
-    [switch]$WithApi,       # BL FastAPI (:8100)
-    [switch]$WithCabinet,   # Cabinet Next SSR (:3020, basePath /app)
     [switch]$WithGateway    # native Nginx gateway (:8000)
 )
 
@@ -259,41 +257,8 @@ else {
     Write-Host "--  Authentik skipped (pass -WithAuth)" -ForegroundColor DarkYellow
 }
 
-if ($WithApi) {
-    Invoke-StartScript -Label "BL API (:8100)" -ScriptPath (Join-Path $repoRoot "infra\api\start-api.ps1") -ReadyPort 8100
-}
-else {
-    Write-Host ""
-    Write-Host "--  BL API skipped (pass -WithApi)" -ForegroundColor DarkYellow
-}
-
-if ($WithCabinet) {
-    Write-Host ""
-    Write-Host "... Cabinet (next dev :3020/app)..." -ForegroundColor Yellow
-    $cabinetDir = Join-Path $repoRoot "apps\cabinet"
-    if (-not (Test-Path (Join-Path $cabinetDir "package.json"))) {
-        Write-Error "Cabinet app not found: $cabinetDir"
-    }
-    if (Test-PortListen -Port 3020) {
-        Write-Host "OK  Something already listens on 3020 - skip npm run dev" -ForegroundColor Green
-    }
-    else {
-        $cmd = "Set-Location -LiteralPath '$cabinetDir'; npm run dev"
-        Start-Process -FilePath "powershell.exe" -ArgumentList @(
-            "-NoExit",
-            "-ExecutionPolicy", "Bypass",
-            "-Command", $cmd
-        )
-        Write-Host "OK  Cabinet started in a new terminal window" -ForegroundColor Green
-    }
-}
-else {
-    Write-Host ""
-    Write-Host "--  Cabinet skipped (pass -WithCabinet)" -ForegroundColor DarkYellow
-}
-
 if ($WithGateway) {
-    # Gateway last: upstreams (landing/cabinet/authentik) should already be starting.
+    # Gateway last: upstreams (landing/authentik) should already be starting.
     Invoke-StartScript -Label "Nginx gateway (:8000)" -ScriptPath (Join-Path $repoRoot "infra\nginx\local\start-nginx.ps1") -ReadyPort 8000
 }
 else {
@@ -339,14 +304,8 @@ if ($WithGames) {
 if ($WithAuth) {
     Write-Host "Authentik: http://auth.alexsoft.localhost:8000 (direct: http://127.0.0.1:9100)"
 }
-if ($WithApi) {
-    Write-Host "BL API:   http://127.0.0.1:8100  (docs: /docs)"
-}
-if ($WithCabinet) {
-    Write-Host "Cabinet:  http://127.0.0.1:3020/app"
-}
 if ($WithGateway) {
-    Write-Host "Gateway:  http://alexsoft.localhost:8000  (site /, cabinet /app, games /games)"
+    Write-Host "Gateway:  http://alexsoft.localhost:8000  (site /, games /games)"
 }
 Write-Host ""
 $downScript = Join-Path $PSScriptRoot "dev-down.ps1"
