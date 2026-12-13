@@ -43,3 +43,6 @@ apps/landing/src/content/portfolio.generated.json
 artifacts/architecture/.structurizr/
 artifacts/architecture/.*.bkp
 *.drawio.bkp
+
+# Служебное состояние LangGraph dev-сервера
+.langgraph_api/
