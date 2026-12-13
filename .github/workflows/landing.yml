@@ -72,6 +72,8 @@ jobs:
           name: site-static
           path: apps/landing/out/
           if-no-files-found: error
+          # Без этого artifact теряет .htaccess, а деплой удаляет его с сервера.
+          include-hidden-files: true
 
   deploy:
     needs: build
@@ -95,6 +97,9 @@ jobs:
         run: |
           mkdir -p -m 700 ~/.ssh
           ssh-keyscan -p "${DEPLOY_PORT}" -H "${DEPLOY_HOST}" >> ~/.ssh/known_hosts
+
+      - name: Check the build is complete
+        run: test -f out/index.html && test -f out/.htaccess
 
       - name: Upload static site over SFTP
         env:
